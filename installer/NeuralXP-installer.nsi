@@ -3,7 +3,7 @@
 ; XP-compatible NSIS installer
 
 !define APP_NAME "NeuralXP"
-!define APP_VERSION "1.0.3"
+!define APP_VERSION "1.0.3-2"
 !define APP_PUBLISHER "Panmox"
 !define APP_URL "https://panmox.org"
 !define APP_EXE "NeuralXP.exe"
@@ -94,6 +94,8 @@ Section "NeuralXP (required)" SecMain
     File "licenses\Qwen2.5-LICENSE.txt"
     File "licenses\Apache-2.0.txt"
     File "licenses\GCC-Runtime-Exception.txt"
+    File "licenses\MinGW-w64-runtime.txt"
+    File "licenses\llamafile-sgemm-LICENSE.txt"
 
     ; Create chats folder
     SetOutPath "$INSTDIR\chats"
@@ -168,6 +170,8 @@ Section "Uninstall"
     Delete "$INSTDIR\licenses\Qwen2.5-LICENSE.txt"
     Delete "$INSTDIR\licenses\Apache-2.0.txt"
     Delete "$INSTDIR\licenses\GCC-Runtime-Exception.txt"
+    Delete "$INSTDIR\licenses\MinGW-w64-runtime.txt"
+    Delete "$INSTDIR\licenses\llamafile-sgemm-LICENSE.txt"
     RMDir "$INSTDIR\licenses"
 
     ; Ask about chats folder (user data)

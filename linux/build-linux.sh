@@ -34,7 +34,7 @@ APPIMAGETOOL="${APPIMAGETOOL:-$TOOLS/appimagetool-x86_64.AppImage}"
 RUNTIME_DIR="${RUNTIME_DIR:-$TOOLS}"
 WORK="${WORK:-$HOME/build/neuralxp}"
 DIST="$SCRIPT_DIR/dist"
-VERSION="1.0.3"
+VERSION="1.0.3-2"   # -2: same programs as 1.0.3, more licence texts
 JOBS="$(nproc)"
 
 TARGET="${1:-all}"
@@ -174,7 +174,8 @@ set(CMAKE_STRIP $TC/$TRIPLET-strip CACHE FILEPATH \"\")" >> "$B/toolchain.cmake"
     mkdir -p "$STAGE/licenses"
     cp "$PROJECT_DIR/LICENSE" "$STAGE/licenses/NeuralXP-GPL-3.0.txt"
     cp "$PROJECT_DIR/installer/licenses/llama.cpp-LICENSE.txt" "$PROJECT_DIR/installer/licenses/Qwen2.5-LICENSE.txt" \
-       "$PROJECT_DIR/installer/licenses/Apache-2.0.txt" "$STAGE/licenses/"
+       "$PROJECT_DIR/installer/licenses/Apache-2.0.txt" "$PROJECT_DIR/installer/licenses/GCC-Runtime-Exception.txt" \
+       "$PROJECT_DIR/installer/licenses/llamafile-sgemm-LICENSE.txt" "$STAGE/licenses/"
 
     for VARIANT in full lite; do
         make_deb "$A" "$DEB_ARCH" "$STAGE" "$VARIANT"
@@ -223,14 +224,16 @@ Upstream-Name: NeuralXP
 Source: https://github.com/panmauk/NeuralXP
 
 Files: *
-Copyright: 2026 Panmox
-License: GPL-3.0+
+Copyright: 2026 Gabriel Wenzel
+License: GPL-3
  See /usr/share/doc/$PKG/NeuralXP-GPL-3.0.txt
 
 Files: opt/neuralxp/bin/libllama.so* opt/neuralxp/bin/libggml*
 Copyright: The ggml authors
 License: MIT
- See /usr/share/doc/$PKG/llama.cpp-LICENSE.txt
+ See /usr/share/doc/$PKG/llama.cpp-LICENSE.txt and llamafile-sgemm-LICENSE.txt.
+ Contains the GCC runtime libraries (GPL-3 with the exception in
+ GCC-Runtime-Exception.txt).
 
 Files: opt/neuralxp/models/*
 Copyright: Alibaba Cloud (Qwen Team)
@@ -259,7 +262,7 @@ Priority: optional
 Homepage: https://panmox.org
 Description: Offline AI assistant (NeuralXP)
  NeuralXP runs a small language model entirely on your own computer.
- No internet, no account, no telemetry. Built by Panmox.
+ No account. It sends us no telemetry. Built by Panmox.
 $DESC_EXTRA
 EOF
     cat > "$R/DEBIAN/postinst" <<'EOF'
@@ -296,6 +299,7 @@ make_appimage() {
     rm -rf "$D"; mkdir -p "$D/usr/lib/neuralxp"
     cp -a "$STAGE/bin" "$D/usr/lib/neuralxp/"
     cp -a "$STAGE/licenses" "$D/usr/lib/neuralxp/"
+    cp "$PROJECT_DIR/installer/licenses/AppImage-runtime.txt" "$D/usr/lib/neuralxp/licenses/"
     if [ "$VARIANT" = full ]; then
         mkdir -p "$D/usr/lib/neuralxp/models"
         cp "$MODEL" "$D/usr/lib/neuralxp/models/"
